@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern E-Ticaret</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .hero-section {
+            position: relative;
+            flex: 1;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hero-section:hover {
+            flex: 2;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hero-section:hover .hero-bg {
+            transform: scale(1.05);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            transition: opacity 0.7s;
+        }
+
+        .hero-section:hover .hero-overlay {
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 2rem;
+        }
+
+        .hero-text {
+            transition: all 0.7s;
+        }
+
+        .hero-section:hover .hero-text {
+            transform: scale(1.1);
+        }
+
+        .hero-button {
+            margin-top: 2rem;
+            border: 1px solid white;
+            padding: 0.75rem 2rem;
+            font-size: 0.875rem;
+            letter-spacing: 0.2em;
+            opacity: 0;
+            transform: translateY(1rem);
+            transition: all 0.5s;
+        }
+
+        .hero-section:hover .hero-button {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero-button:hover {
+            background: white;
+            color: black;
+        }
+
+        .product-card {
+            background: white;
+            overflow: hidden;
+            transition: all 0.5s;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .product-image {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.1);
+        }
+
+        .product-image-overlay {
+            position: absolute;
+            inset: 0;
+            background: black;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .product-card:hover .product-image-overlay {
+            opacity: 0.2;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <!-- Navigation -->
+    <nav id="mainNav" class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200 hidden">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <button onclick="showHome()" class="text-2xl font-thin" style="letter-spacing: 0.2em;">MARKA</button>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <button onclick="showShop()" class="text-sm hover:text-gray-600 transition-colors" style="letter-spacing: 0.2em;">KOLEKSİYON</button>
+                <button onclick="toggleAdmin()" class="text-sm hover:text-gray-600 transition-colors" style="letter-spacing: 0.2em;">ADMİN</button>
+                <button onclick="showCart()" class="relative">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <span id="navCartCount" class="hidden absolute -top-2 -right-2 bg-black text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+
+            <button class="md:hidden" onclick="toggleMobileMenu()">
+                <svg id="menuIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+                <svg id="closeIcon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-gray-200 py-4">
+            <button onclick="showShop(); toggleMobileMenu();" class="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50" style="letter-spacing: 0.2em;">KOLEKSİYON</button>
+            <button onclick="showCart(); toggleMobileMenu();" class="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50" style="letter-spacing: 0.2em;">SEPET (<span id="mobileCartCount">0</span>)</button>
+            <button onclick="toggleAdmin(); toggleMobileMenu();" class="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50" style="letter-spacing: 0.2em;">ADMİN</button>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="homePage" class="fixed inset-0 flex flex-col md:flex-row">
+        <div class="fixed top-4 left-4 z-50">
+            <button onclick="showHome()" class="text-white text-2xl font-thin bg-black/30 backdrop-blur-sm px-6 py-2" style="letter-spacing: 0.2em;">MARKA</button>
+        </div>
+        <div class="fixed top-4 right-4 z-50 flex gap-4">
+            <button onclick="showShop()" class="text-white text-sm bg-black/30 backdrop-blur-sm px-6 py-2 hover:bg-black/50 transition-colors" style="letter-spacing: 0.2em;">KOLEKSİYON</button>
+            <button onclick="showCart()" class="relative text-white bg-black/30 backdrop-blur-sm p-2 hover:bg-black/50 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <span id="homeCartCount" class="hidden absolute -top-1 -right-1 bg-white text-black text-xs w-5 h-5 rounded-full flex items-center justify-center font-medium">0</span>
+            </button>
+        </div>
+
+        <div class="hero-section" onclick="showShop()">
+            <div class="hero-bg" style="background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&h=1600&fit=crop');"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h2 class="text-5xl md:text-7xl font-thin mb-2" style="letter-spacing: 0.2em;">Premium</h2>
+                    <p class="text-xl md:text-2xl font-light opacity-90" style="letter-spacing: 0.15em;">Koleksiyon</p>
+                </div>
+                <div class="hero-button">KEŞFET</div>
+            </div>
+        </div>
+
+        <div class="hero-section" onclick="showShop()">
+            <div class="hero-bg" style="background-image: url('https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1200&h=1600&fit=crop');"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h2 class="text-5xl md:text-7xl font-thin mb-2" style="letter-spacing: 0.2em;">Minimal</h2>
+                    <p class="text-xl md:text-2xl font-light opacity-90" style="letter-spacing: 0.15em;">Tasarım</p>
+                </div>
+                <div class="hero-button">KEŞFET</div>
+            </div>
+        </div>
+
+        <div class="hero-section" onclick="showShop()">
+            <div class="hero-bg" style="background-image: url('https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=1200&h=1600&fit=crop');"></div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h2 class="text-5xl md:text-7xl font-thin mb-2" style="letter-spacing: 0.2em;">Endüstriyel</h2>
+                    <p class="text-xl md:text-2xl font-light opacity-90" style="letter-spacing: 0.15em;">Stil</p>
+                </div>
+                <div class="hero-button">KEŞFET</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Page -->
+    <div id="shopPage" class="hidden min-h-screen bg-gray-50 pt-24 pb-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="text-5xl font-thin text-center mb-16 text-gray-900" style="letter-spacing: 0.2em;">KOLEKSİYON</h1>
+            <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </div>
+    </div>
+
+    <!-- Cart Page -->
+    <div id="cartPage" class="hidden min-h-screen bg-gray-50 pt-24 pb-16 px-4">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-5xl font-thin text-center mb-16 text-gray-900" style="letter-spacing: 0.2em;">SEPETİM</h1>
+            <div id="cartContent"></div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPage" class="hidden min-h-screen bg-gray-50 pt-24 pb-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="text-5xl font-thin text-center mb-16 text-gray-900" style="letter-spacing: 0.2em;">ADMİN PANELİ</h1>
+            
+            <div class="bg-white p-8 mb-8">
+                <h2 class="text-2xl font-light mb-6" style="letter-spacing: 0.1em;">Ana Sayfa Görselleri</h2>
+                <div id="heroImagesAdmin" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+            </div>
+
+            <div class="bg-white p-8">
+                <h2 class="text-2xl font-light mb-6" style="letter-spacing: 0.1em;">Ürün Yönetimi</h2>
+                <div id="productsAdmin" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentView = 'home';
+        let isAdmin = false;
+        let cart = [];
+        let products = [
+            { id: 1, name: 'Premium Koleksiyon 001', price: 2499, image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&h=800&fit=crop', category: 'premium', stock: 15 },
+            { id: 2, name: 'Minimal Tasarım 002', price: 1899, image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=800&fit=crop', category: 'minimal', stock: 23 },
+            { id: 3, name: 'Endüstriyel Seri 003', price: 3299, image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800&h=800&fit=crop', category: 'industrial', stock: 8 },
+            { id: 4, name: 'Klasik Koleksiyon 004', price: 2799, image: 'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=800&h=800&fit=crop', category: 'premium', stock: 12 },
+            { id: 5, name: 'Modern Çizgi 005', price: 2199, image: 'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=800&h=800&fit=crop', category: 'minimal', stock: 19 },
+            { id: 6, name: 'Urban Tasarım 006', price: 2899, image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&h=800&fit=crop', category: 'industrial', stock: 14 }
+        ];
+
+        let heroImages = [
+            { id: 1, url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&h=1600&fit=crop', title: 'Premium', subtitle: 'Koleksiyon' },
+            { id: 2, url: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1200&h=1600&fit=crop', title: 'Minimal', subtitle: 'Tasarım' },
+            { id: 3, url: 'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=1200&h=1600&fit=crop', title: 'Endüstriyel', subtitle: 'Stil' }
+        ];
+
+        function showHome() {
+            currentView = 'home';
+            document.getElementById('homePage').classList.remove('hidden');
+            document.getElementById('shopPage').classList.add('hidden');
+            document.getElementById('cartPage').classList.add('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            document.getElementById('mainNav').classList.add('hidden');
+            isAdmin = false;
+        }
+
+        function showShop() {
+            currentView = 'shop';
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('shopPage').classList.remove('hidden');
+            document.getElementById('cartPage').classList.add('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            document.getElementById('mainNav').classList.remove('hidden');
+            renderProducts();
+        }
+
+        function showCart() {
+            currentView = 'cart';
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('shopPage').classList.add('hidden');
+            document.getElementById('cartPage').classList.remove('hidden');
+            document.getElementById('adminPage').classList.add('hidden');
+            document.getElementById('mainNav').classList.remove('hidden');
+            renderCart();
+        }
+
+        function showAdmin() {
+            currentView = 'admin';
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('shopPage').classList.add('hidden');
+            document.getElementById('cartPage').classList.add('hidden');
+            document.getElementById('adminPage').classList.remove('hidden');
+            document.getElementById('mainNav').classList.remove('hidden');
+            renderAdmin();
+        }
+
+        function toggleAdmin() {
+            isAdmin = !isAdmin;
+            if (isAdmin) {
+                showAdmin();
+            } else {
+                showShop();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const menuIcon = document.getElementById('menuIcon');
+            const closeIcon = document.getElementById('closeIcon');
+            
+            menu.classList.toggle('hidden');
+            menuIcon.classList.toggle('hidden');
+            closeIcon.classList.toggle('hidden');
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const elements = ['navCartCount', 'mobileCartCount', 'homeCartCount'];
+            elements.forEach(id => {
+                const el = document.getElementById(id);
+                if (count > 0) {
+                    el.textContent = count;
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existing = cart.find(item => item.id === productId);
+            
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            updateCartCount();
+        }
+
+        function updateQuantity(productId, delta) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity = Math.max(0, item.quantity + delta);
+                cart = cart.filter(item => item.quantity > 0);
+                updateCartCount();
+                renderCart();
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartCount();
+            renderCart();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="${product.image}" alt="${product.name}">
+                        <div class="product-image-overlay"></div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-light mb-2" style="letter-spacing: 0.1em;">${product.name}</h3>
+                        <div class="flex items-center justify-between">
+                            <p class="text-2xl font-thin">${product.price.toLocaleString('tr-TR')} ₺</p>
+                            <p class="text-sm text-gray-500">Stok: ${product.stock}</p>
+                        </div>
+                        <button onclick="addToCart(${product.id})" class="w-full mt-4 bg-black text-white py-3 text-sm hover:bg-gray-800 transition-colors" style="letter-spacing: 0.2em;">
+                            SEPETE EKLE
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCart() {
+            const content = document.getElementById('cartContent');
+            
+            if (cart.length === 0) {
+                content.innerHTML = `
+                    <div class="text-center py-20">
+                        <p class="text-xl text-gray-500 font-light">Sepetiniz boş</p>
+                        <button onclick="showShop()" class="mt-8 border border-black px-8 py-3 text-sm hover:bg-black hover:text-white transition-colors" style="letter-spacing: 0.2em;">
+                            ALIŞVERİŞE DEVAM ET
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            content.innerHTML = `
+                <div class="bg-white divide-y">
+                    ${cart.map(item => `
+                        <div class="p-6 flex items-center gap-4 flex-wrap">
+                            <img src="${item.image}" alt="${item.name}" class="w-24 h-24 object-cover">
+                            <div class="flex-1 min-w-[150px]">
+                                <h3 class="text-lg font-light" style="letter-spacing: 0.1em;">${item.name}</h3>
+                                <p class="text-gray-600 mt-1">${item.price.toLocaleString('tr-TR')} ₺</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button onclick="updateQuantity(${item.id}, -1)" class="p-2 hover:bg-gray-100 rounded">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                    </svg>
+                                </button>
+                                <span class="w-12 text-center font-light">${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)" class="p-2 hover:bg-gray-100 rounded">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="text-right min-w-[100px]">
+                                <p class="text-lg font-light">${(item.price * item.quantity).toLocaleString('tr-TR')} ₺</p>
+                            </div>
+                            <button onclick="removeFromCart(${item.id})" class="p-2 hover:bg-red-50 text-red-500 rounded">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="mt-8 bg-white p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-xl font-light" style="letter-spacing: 0.1em;">TOPLAM</span>
+                        <span class="text-3xl font-thin">${total.toLocaleString('tr-TR')} ₺</span>
+                    </div>
+                    <button class="w-full bg-black text-white py-4 text-sm hover:bg-gray-800 transition-colors" style="letter-spacing: 0.2em;">
+                        ÖDEMEYİ TAMAMLA
+                    </button>
+                    <p class="text-center text-sm text-gray-500 mt-4">Güvenli ödeme: Iyzico ile korumalı alışveriş</p>
+                </div>
+            `;
+        }
+
+        function renderAdmin() {
+            // Hero Images Admin
+            const heroAdmin = document.getElementById('heroImagesAdmin');
+            heroAdmin.innerHTML = heroImages.map(hero => `
+                <div class="border p-4">
+                    <img src="${hero.url}" alt="${hero.title}" class="w-full h-48 object-cover mb-4">
+                    <input type="text" value="${hero.title}" onchange="updateHeroImage(${hero.id}, 'title', this.value)" class="w-full mb-2 p-2 border text-sm" placeholder="Başlık">
+                    <input type="text" value="${hero.subtitle}" onchange="updateHeroImage(${hero.id}, 'subtitle', this.value)" class="w-full mb-2 p-2 border text-sm" placeholder="Alt Başlık">
+                    <input type="text" value="${hero.url}" onchange="updateHeroImage(${hero.id}, 'url', this.value)" class="w-full p-2 border text-sm" placeholder="Görsel URL">
+                </div>
+            `).join('');
+
+            // Products Admin
+            const productsAdmin = document.getElementById('productsAdmin');
+            productsAdmin.innerHTML = products.map(product => `
+                <div class="border p-4">
+                    <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover mb-4">
+                    <input type="text" value="${product.name}" id="name-${product.id}" class="w-full mb-2 p-2 border text-sm" placeholder="Ürün Adı">
+                    <input type="number" value="${product.price}" id="price-${product.id}" class="w-full mb-2 p-2 border text-sm" placeholder="Fiyat">
+                    <input type="number" value="${product.stock}" id="stock-${product.id}" class="w-full mb-2 p-2 border text-sm" placeholder="Stok">
+                    <input type="text" value="${product.image}" id="image-${product.id}" class="w-full mb-4 p-2 border text-sm" placeholder="Görsel URL">
+                    <button onclick="updateProduct(${product.id})" class="w-full bg-green-600 text-white py-2 text-sm flex items-center justify-center gap-2 hover:bg-green-700">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        KAYDET
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function updateHeroImage(id, field, value) {
+            const hero = heroImages.find(h => h.id === id);
+            if (hero) {
+                hero[field] = value;
+            }
+        }
+
+        function updateProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                product.name = document.getElementById(`name-${id}`).value;
+                product.price = parseFloat(document.getElementById(`price-${id}`).value);
+                product.stock = parseInt(document.getElementById(`stock-${id}`).value);
+                product.image = document.getElementById(`image-${id}`).value;
+                alert('Ürün güncellendi!');
+            }
+        }
+
+        // Initialize
+        updateCartCount();
+    </script>
+</body>
+</html>
